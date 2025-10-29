@@ -1,0 +1,298 @@
+/* ================== THEME VARS (ajusta a tu marca) ================== */
+.gps-theme {
+  --bg: radial-gradient(1200px 800px at 50% 30%, #0b1533 0%, #060a1a 60%, #03050e 100%);
+  --text: #ffffff;
+
+  /* Colores “marca” (cámbialos por tu palette MUI si quieres) */
+  --brand-primary: #2eff9d; /* verde GPS */
+  --brand-secondary: #4fc3f7; /* cian */
+  --brand-accent: #7aa6ff; /* acento satélite */
+
+  --star: rgba(255,255,255,0.9);
+  --earth-ocean: linear-gradient(145deg, #38b9ff, #0d7ac7);
+  --earth-lines: rgba(255,255,255,0.18);
+  --earth-glow: rgba(56, 185, 255, 0.45);
+
+  --orbit: rgba(255,255,255,0.28);
+  --orbit-glow: rgba(127, 168, 255, 0.15);
+
+  --sat-body: #cfd6e0;
+  --sat-shadow: rgba(0,0,0,0.18);
+  --sat-panel: linear-gradient(180deg, #193a6b, #0f2748);
+  --sat-accent: var(--brand-accent);
+}
+
+@media (prefers-color-scheme: light) {
+  .gps-theme {
+    --bg: radial-gradient(1200px 800px at 50% 30%, #e8f3ff 0%, #d8e5ff 60%, #cfe0ff 100%);
+    --text: #0e1a2b;
+    --star: rgba(0,0,0,0.15);
+    --earth-ocean: linear-gradient(145deg, #6fd0ff, #2a9ae6);
+    --earth-lines: rgba(0,0,0,0.15);
+    --earth-glow: rgba(0, 153, 255, 0.25);
+    --orbit: rgba(0,0,0,0.25);
+    --orbit-glow: rgba(0, 0, 0, 0.05);
+    --sat-body: #aeb6c2;
+  }
+}
+
+/* ================== BASE ================== */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  overflow: hidden;
+}
+
+/* ================== STARS (parallax) ================== */
+.layer { position: absolute; inset: -50%; pointer-events: none; }
+.stars {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, var(--star), transparent 38%),
+    radial-gradient(1.2px 1.2px at 80% 10%, var(--star), transparent 38%),
+    radial-gradient(1px 1px at 60% 70%, var(--star), transparent 38%),
+    radial-gradient(1.4px 1.4px at 10% 80%, var(--star), transparent 38%),
+    radial-gradient(1px 1px at 90% 60%, var(--star), transparent 38%);
+  opacity: 0.55;
+}
+.back { transform: scale(1.3); animation: starDrift 140s linear infinite; opacity: 0.35; }
+.mid  { transform: scale(1.1); animation: starDrift 120s linear infinite; opacity: 0.5; }
+.front{ transform: scale(1.0); animation: starDrift 100s linear infinite; opacity: 0.65; }
+
+/* ================== STAGE ================== */
+.satellite-loader {
+  position: relative;
+  width: min(50vmin, 240px);
+  height: min(50vmin, 240px);
+  transform: perspective(700px) rotateX(12deg); /* sensación 3D */
+}
+
+/* ================== EARTH ================== */
+.earth {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 38%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  background: var(--earth-ocean);
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px 6px var(--earth-glow),
+    inset -8px -10px 18px rgba(0,0,0,0.25),
+    inset 6px 8px 12px rgba(255,255,255,0.15);
+  overflow: hidden;
+  z-index: 3;
+  animation: earthWobble 5.5s ease-in-out infinite;
+}
+
+.earth-glow {
+  position: absolute;
+  inset: -25%;
+  background: radial-gradient(circle at 70% 30%, rgba(255,255,255,0.18), transparent 45%);
+}
+
+/* Meridianos / paralelos */
+.grid { position: absolute; border: 1px solid var(--earth-lines); border-radius: 50%; pointer-events: none; }
+.lat { inset: 22% 0; border-left: none; border-right: none; }
+.lon { inset: 0; }
+.lon-1 { transform: rotate(25deg); }
+.lon-2 { transform: rotate(70deg); }
+.lon-3 { transform: rotate(115deg); }
+
+/* Radar sweep (conic-gradient) */
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  mask: radial-gradient(circle at 50% 50%, black 52%, transparent 53%);
+  background: conic-gradient(from 0deg, rgba(46,255,157,0.35), transparent 60%);
+  animation: sweep 2.8s linear infinite;
+  filter: blur(0.5px);
+}
+
+/* Pulso GPS */
+.gps-pulse {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 10%;
+  aspect-ratio: 1/1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--brand-primary) 0%, transparent 60%);
+  animation: ping 2s ease-out infinite;
+  filter: drop-shadow(0 0 8px var(--brand-primary));
+}
+
+/* ================== ORBITA INCLINADA ================== */
+.orbit-tilted {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(25deg) rotateZ(-15deg); /* inclinación orbital */
+}
+
+.orbit-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 100%; height: 100%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px dashed var(--orbit);
+  box-shadow: 0 0 18px 2px var(--orbit-glow) inset;
+}
+
+/* El grupo que rota (la órbita) */
+.satellite-orbit {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 100%; height: 100%;
+  transform: translate(-50%, -50%);
+  animation: orbitRotate 6.2s linear infinite;
+}
+
+/* Wrapper colocado en el borde superior de la órbita */
+.satellite-wrap {
+  position: absolute;
+  top: 0%; /* en el borde */
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ================== SATELITE ================== */
+.satellite {
+  display: grid;
+  grid-template-columns: 34px 42px 34px;
+  grid-template-rows: 12px 22px;
+  align-items: center;
+  filter: drop-shadow(0 4px 6px var(--sat-shadow));
+  /* Que siempre “mire” tangencialmente la órbita */
+  animation: faceTangent 6.2s linear infinite;
+}
+
+.panel {
+  width: 100%;
+  height: 28px;
+  background: var(--sat-panel);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-size: 6px 100%;
+  pointer-events: none;
+}
+.panel.left  { grid-column: 1; grid-row: 2; }
+.panel.right { grid-column: 3; grid-row: 2; }
+
+.body {
+  grid-column: 2; grid-row: 2;
+  width: 42px; height: 30px;
+  background: linear-gradient(180deg, var(--sat-body), #b9c2cf);
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+.body .stripe {
+  position: absolute; left: 6px; right: 6px; height: 2px; background: rgba(0,0,0,0.12);
+}
+.body .stripe:nth-child(1) { top: 8px; }
+.body .stripe:nth-child(2) { bottom: 8px; }
+
+/* Baliza parpadeante */
+.beacon {
+  position: absolute;
+  top: -6px; right: 6px;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--brand-primary);
+  box-shadow: 0 0 8px var(--brand-primary);
+  animation: blink 1.2s infinite;
+}
+
+/* Antena */
+.antenna {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+}
+.antenna .mast { width: 2px; height: 12px; background: #cfd6e0; margin: 0 auto; }
+.antenna .dish {
+  width: 14px; height: 8px;
+  border: 2px solid var(--sat-accent);
+  border-bottom: none; border-radius: 50% 50% 0 0;
+  margin: 2px auto 0;
+}
+
+/* Rastro (trail) */
+.trail {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 140px; height: 140px; /* algo menor a la órbita */
+  transform: translate(-50%, -50%) rotate(0deg);
+  border-radius: 50%;
+  pointer-events: none;
+  /* Sector de rastro con conic-gradient */
+  background: conic-gradient(
+    from -15deg,
+    rgba(46, 255, 157, 0.0) 0deg,
+    rgba(46, 255, 157, 0.25) 20deg,
+    rgba(46, 255, 157, 0.55) 40deg,
+    rgba(46, 255, 157, 0.0) 70deg
+  );
+  filter: blur(1px) drop-shadow(0 0 6px rgba(46,255,157,0.6));
+  animation: trailFollow 6.2s linear infinite;
+}
+
+/* ================== TEXT ================== */
+.textCargando {
+  margin-top: 28px;
+  font-size: clamp(16px, 2.2vmin, 22px);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 4px;
+  display: flex;
+  user-select: none;
+  text-shadow: 0 0 6px rgba(0,0,0,0.25);
+}
+.textCargando span { animation: blink 1.6s infinite; }
+.textCargando span:nth-child(odd) { animation-delay: 0.2s; }
+.textCargando span:nth-child(even){ animation-delay: 0.5s; }
+
+/* ================== ANIMS ================== */
+@keyframes starDrift { to { transform: translate(10%, 8%) rotate(360deg); } }
+
+@keyframes earthWobble {
+  0%,100% { transform: translate(-50%, -50%) rotateZ(0deg) }
+  50%     { transform: translate(-50%, -50%) rotateZ(1.2deg) }
+}
+
+@keyframes sweep { to { transform: rotate(360deg); } }
+
+@keyframes ping {
+  0%   { transform: translate(-50%, -50%) scale(0.5); opacity: 0.9; }
+  70%  { opacity: 0.1; }
+  100% { transform: translate(-50%, -50%) scale(6); opacity: 0; }
+}
+
+@keyframes orbitRotate { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+/* El satélite mira tangencialmente */
+@keyframes faceTangent { to { transform: rotate(-360deg); } }
+
+/* El rastro sigue la órbita */
+@keyframes trailFollow { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0.35 } }
+
+/* ================== REDUCED MOTION ================== */
+@media (prefers-reduced-motion: reduce) {
+  .back,.mid,.front,.earth,.radar-sweep,.gps-pulse,.satellite-orbit,
+  .satellite,.trail,.textCargando span { animation: none !important; }
+  .orbit-ring { border-style: solid; box-shadow: none; }
+}
